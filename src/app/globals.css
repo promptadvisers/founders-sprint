@@ -1,26 +1,177 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ============================================================
+   FOUNDERS SPRINT — editorial ledger
+   black & tan palette, one burnt-ember accent, sharp corners.
+   display: Bricolage Grotesque · body: Hanken Grotesk · mono: JetBrains Mono
+   ============================================================ */
+
+@theme {
+  --color-paper: #0b0a09;
+  --color-paper-2: #131008;
+  --color-panel: #171307;
+  --color-ink: #efe7d6;
+  --color-ink-dim: #9b8f78;
+  --color-ink-faint: #5a513f;
+  --color-line: #2b2418;
+  --color-ember: #fb4d1a;
+  --color-ember-2: #ff854a;
+  --color-tan: #d8a35a;
+
+  --font-display: var(--font-bricolage);
+  --font-body: var(--font-hanken);
+  --font-mono: var(--font-jbmono);
+
+  --radius: 0px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  border-radius: 0; /* shape lock: all-sharp */
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+html { scroll-behavior: smooth; }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+::selection { background: var(--color-ember); color: #0b0a09; }
+
+::-webkit-scrollbar { width: 9px; }
+::-webkit-scrollbar-track { background: var(--color-paper); }
+::-webkit-scrollbar-thumb { background: var(--color-line); }
+
+/* ---------- atmosphere ---------- */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 8s steps(6) infinite;
+}
+@keyframes grain {
+  0%, 100% { transform: translate(0, 0); }
+  16% { transform: translate(-3%, 2%); }
+  33% { transform: translate(2%, -4%); }
+  50% { transform: translate(-2%, 3%); }
+  66% { transform: translate(4%, 1%); }
+  83% { transform: translate(-1%, -2%); }
+}
+
+.emberglow {
+  position: fixed;
+  z-index: 0;
+  left: -16vw;
+  bottom: -30vh;
+  width: 66vw;
+  height: 66vw;
+  pointer-events: none;
+  background: radial-gradient(circle at center,
+    rgba(251, 77, 26, 0.18) 0%,
+    rgba(251, 77, 26, 0.06) 34%,
+    transparent 64%);
+  filter: blur(6px);
+}
+
+/* ---------- type helpers ---------- */
+.display {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 0.94;
+}
+.mono { font-family: var(--font-mono), monospace; }
+.tnum { font-variant-numeric: tabular-nums; }
+.balance { text-wrap: balance; }
+
+.label {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--color-ink-dim);
+}
+
+.rule { height: 1px; background: var(--color-line); width: 100%; }
+
+/* ---------- ghost ledger numeral ---------- */
+.ghost-num {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1.3px var(--color-line);
+  user-select: none;
+}
+
+/* ---------- form ---------- */
+.field {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--color-line);
+  padding: 0.8rem 0;
+  color: var(--color-ink);
+  font-family: var(--font-body), sans-serif;
+  font-size: 1.02rem;
+  transition: border-color 0.35s ease;
+  outline: none;
+}
+.field::placeholder { color: var(--color-ink-faint); }
+.field:focus { border-color: var(--color-ember); }
+textarea.field { resize: none; line-height: 1.5; }
+
+/* ---------- ember button ---------- */
+.btn-ember {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 1.05rem 1.5rem;
+  background: var(--color-ember);
+  color: #160b05;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: transform 0.18s ease, background 0.3s ease;
+}
+.btn-ember:hover { background: var(--color-ember-2); transform: translateY(-1px); }
+.btn-ember:active { transform: scale(0.985); }
+.btn-ember:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* ---------- caret blink ---------- */
+@keyframes blink { 0%,92%,100% { opacity: 1; } 94%,98% { opacity: 0.2; } }
+.caret { animation: blink 3.2s infinite; }
+
+/* ---------- staggered entrance ---------- */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rise { opacity: 0; animation: rise 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.d1 { animation-delay: 0.05s; }
+.d2 { animation-delay: 0.14s; }
+.d3 { animation-delay: 0.23s; }
+.d4 { animation-delay: 0.32s; }
+.d5 { animation-delay: 0.42s; }
+.d6 { animation-delay: 0.54s; }
+.d7 { animation-delay: 0.66s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .grain::after, .caret { animation: none; }
+  .rise { opacity: 1; animation: none; }
 }

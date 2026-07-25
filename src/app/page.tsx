@@ -1,65 +1,104 @@
-import Image from "next/image";
+import SignupForm from "@/components/SignupForm";
+import { getStats } from "@/lib/supabase";
 
-export default function Home() {
+const LEDGER = Array.from({ length: 15 }, (_, i) => i);
+
+export const dynamic = "force-dynamic";
+
+function statusLine(
+  stats: { joined: number; capacity: number; left: number | null } | null
+): string {
+  if (stats?.left != null) return `${stats.left} / ${stats.capacity} spots left`;
+  if (stats && stats.joined > 0) return `${stats.joined} building`;
+  return "Early AI‑dopters / 15 days";
+}
+
+export default async function Home() {
+  const stats = await getStats();
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="relative z-10 flex min-h-[100dvh] flex-col">
+      {/* top bar */}
+      <header className="flex h-16 items-center justify-between border-b border-line px-6 lg:px-12">
+        <span className="label text-ink">Founders Sprint</span>
+        <span className="label hidden sm:block">{statusLine(stats)}</span>
+      </header>
+
+      {/* hero split */}
+      <div className="grid flex-1 lg:grid-cols-[1.05fr_0.95fr]">
+        {/* left — the commitment */}
+        <section className="flex flex-col justify-center px-6 py-10 lg:px-12 lg:py-0">
+          <div className="w-full max-w-[560px]">
+            <p className="label rise d1 mb-5 text-ember">June 13 / 15&#8209;day build sprint</p>
+
+            <h1 className="display rise d2 mb-5 text-[clamp(2.1rem,4.5vw,3.5rem)] text-ink">
+              Ship something <span className="text-ember">real</span> in 15 days.
+            </h1>
+
+            <p className="rise d3 mb-6 max-w-[42ch] text-base leading-relaxed text-ink-dim">
+              Every morning, one email. It knows your goal, hands you the next AI
+              move, and roasts your excuses.
+            </p>
+
+            <SignupForm />
+          </div>
+        </section>
+
+        {/* right — the ledger */}
+        <aside className="relative flex min-h-[52vh] flex-col justify-between overflow-hidden border-t border-line bg-paper-2/40 p-8 lg:min-h-0 lg:border-l lg:border-t-0 lg:p-12">
+          {/* ghost numeral */}
+          <div
+            aria-hidden
+            className="ghost-num pointer-events-none absolute -right-[3vw] bottom-[-6vh] hidden select-none text-[46vh] lg:block"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+            15
+          </div>
+
+          {/* sample of the daily email */}
+          <div className="rise d5 relative z-10">
+            <p className="label mb-4">What lands in your inbox</p>
+            <div className="max-w-[420px] border border-line bg-panel/70 p-6 backdrop-blur-sm">
+              <div className="mb-4 flex items-center justify-between">
+                <span className="mono text-xs tracking-[0.2em] text-ember">DAY 07 / 15</span>
+                <span className="mono text-xs text-ink-faint">06:02</span>
+              </div>
+              <p className="mb-4 text-[1.02rem] leading-snug text-ink">
+                &ldquo;Three days of &lsquo;research&rsquo; is just hiding. Today&rsquo;s
+                move: open Claude Code in planning mode, point it at your notes, and
+                have it draft the landing page so you can ship it by noon.&rdquo;
+              </p>
+              <span className="mono text-xs text-ink-dim">The Sprint</span>
+            </div>
+          </div>
+
+          {/* 15-day ledger */}
+          <div className="rise d6 relative z-10 mt-10">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="label">The 15&#8209;day ledger</span>
+              <span className="mono text-xs text-ink-faint tnum">01 &rarr; 15</span>
+            </div>
+            <div className="flex gap-1.5">
+              {LEDGER.map((i) => (
+                <span
+                  key={i}
+                  className={`h-9 flex-1 ${i < 4 ? "bg-ember" : "bg-line"}`}
+                />
+              ))}
+            </div>
+            <p className="mt-4 max-w-[42ch] text-sm leading-relaxed text-ink-faint">
+              Accountability, one playful roast, and a real AI tip every single day.
+            </p>
+          </div>
+        </aside>
+      </div>
+
+      {/* footer */}
+      <footer className="flex flex-col gap-2 border-t border-line px-6 py-5 sm:flex-row sm:items-center sm:justify-between lg:px-12">
+        <span className="label">Run by Mark Kashef</span>
+        <span className="text-xs text-ink-faint">
+          15 mornings. One thing shipped. Turn it off anytime.
+        </span>
+      </footer>
+    </main>
   );
 }

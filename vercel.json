@@ -1,0 +1,20 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/send-daily",
+      "schedule": "0 13 * * *"
+    },
+    {
+      "path": "/api/cron/send-daily",
+      "schedule": "30 13 * * *"
+    },
+    {
+      "path": "/api/cron/trigger-skool-export",
+      "schedule": "5 12 * * *"
+    },
+    {
+      "path": "/api/cron/trigger-skool-export",
+      "schedule": "5 13 * * *"
+    }
+  ]
+}
