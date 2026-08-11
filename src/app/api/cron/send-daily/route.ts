@@ -204,11 +204,11 @@ export async function GET(req: Request) {
 
   results.elapsed_ms = Date.now() - started;
 
-  // Daily receipt so a human confirmation lands every day without checking
-  // anything. Only fires on a real run that actually did something, so the 13:30
-  // backup stays silent when the 13:00 primary already sent. Best-effort, a
-  // failed receipt never fails the send run.
-  if (!dryRun && (results.sent > 0 || results.failed > 0)) {
+  // Failure receipt only. Successful runs stay silent (Mark asked to stop the
+  // daily confirmations 2026-08-11); a run with failures still emails so
+  // problems don't go unnoticed. Best-effort, a failed receipt never fails
+  // the send run.
+  if (!dryRun && results.failed > 0) {
     try {
       const date = new Date().toISOString().slice(0, 10);
       const byDay =
